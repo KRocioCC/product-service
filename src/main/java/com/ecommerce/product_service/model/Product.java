@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.math.BigDecimal;
 
@@ -21,4 +23,8 @@ public class Product {
     private String name;
     private String description;
     private BigDecimal price;
+
+    //Lista de imgenes asociadas al producto
+    @Builder.Default
+    private List<ProductImage> images = new ArrayList<>();
 }
