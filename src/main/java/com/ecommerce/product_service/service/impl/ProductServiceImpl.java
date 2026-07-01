@@ -10,6 +10,7 @@ import com.ecommerce.product_service.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import com.ecommerce.product_service.client.ImageServiceClient;
 
 import java.util.List;
 
@@ -21,6 +22,9 @@ public class ProductServiceImpl  implements ProductService {
     //inyectamos el repositorio y el mapper
     private final ProductRepository repository;
     private final ProductMapper mapper;
+
+    //inyectamos el cliente de imagenes
+    private final ImageServiceClient imageServiceClient;
 
     @Override
     public ProductResponseDTO createProduct(ProductRequestDTO requestDTO) {
@@ -69,12 +73,20 @@ public class ProductServiceImpl  implements ProductService {
 
     @Override
     public void deleteProduct(String id) {
-        if(!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Producto","id", id);
-        }
-        repository.deleteById(id);
-        log.info("Producto eliminado con ID: {}", id);
+        Product product = repository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Producto", "id", id)
+                );
 
+        if (product.getImages() != null) {
+            product.getImages().forEach(image ->
+                    imageServiceClient.deleteImage(image.getImageId())
+            );
+        }
+
+        repository.delete(product);
+
+        log.info("Producto eliminado con ID: {}", id);
     }
 
 
